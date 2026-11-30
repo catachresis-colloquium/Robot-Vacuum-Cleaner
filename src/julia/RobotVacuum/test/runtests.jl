@@ -4,6 +4,8 @@ Main test runner for RobotVacuum Julia package.
 
 using Test
 using RobotVacuum
+using RobotVacuum: distance, magnitude, Idle, Cleaning, ReturningToDock, Charging,
+    Error, Stuck, Auto, Spot, Edge, Spiral, Free, Obstacle, Cliff, Dock, Particle
 
 @testset "RobotVacuum.jl" begin
     include("test_types.jl")

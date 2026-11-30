@@ -3,7 +3,7 @@
 Path planning algorithms for robot vacuum navigation.
 """
 
-using DataStructures: PriorityQueue, enqueue!, dequeue!
+using DataStructures: PriorityQueue
 
 """
     AStarPlanner
@@ -20,7 +20,9 @@ end
 Find optimal path from start to goal using A*.
 """
 function find_path(
-    planner::AStarPlanner, start::Tuple{Int,Int}, goal::Tuple{Int,Int}
+    planner::AStarPlanner,
+    start::Tuple{Int,Int},
+    goal::Tuple{Int,Int},
 )::Union{Vector{Tuple{Int,Int}},Nothing}
     if !is_valid_position(planner.environment, start[1], start[2]) ||
        !is_valid_position(planner.environment, goal[1], goal[2])
@@ -28,13 +30,13 @@ function find_path(
     end
 
     open_set = PriorityQueue{Tuple{Int,Int},Float64}()
-    enqueue!(open_set, start, 0.0)
+    open_set[start] = 0.0
 
     came_from = Dict{Tuple{Int,Int},Tuple{Int,Int}}()
     g_score = Dict{Tuple{Int,Int},Float64}(start => 0.0)
 
     while !isempty(open_set)
-        current = dequeue!(open_set)
+        current = first(popfirst!(open_set))
 
         if current == goal
             # Reconstruct path
@@ -54,7 +56,7 @@ function find_path(
                 came_from[neighbor] = current
                 g_score[neighbor] = tentative_g
                 f_score = tentative_g + heuristic(neighbor, goal)
-                enqueue!(open_set, neighbor, f_score)
+                open_set[neighbor] = f_score
             end
         end
     end
@@ -95,7 +97,9 @@ end
 Generate spiral path from center point.
 """
 function generate_spiral(
-    planner::SpiralPlanner, start::Tuple{Int,Int}, max_radius::Int = 50
+    planner::SpiralPlanner,
+    start::Tuple{Int,Int},
+    max_radius::Int = 50,
 )::Vector{Tuple{Int,Int}}
     path = [start]
     (x, y) = start
@@ -105,7 +109,7 @@ function generate_spiral(
     steps_taken = 0
     direction_changes = 0
 
-    for _ in 1:(max_radius * max_radius)
+    for _ = 1:(max_radius*max_radius)
         x += dx
         y += dy
 
@@ -152,17 +156,17 @@ Generate zigzag coverage path.
 function generate_zigzag(planner::ZigzagPlanner)::Vector{Tuple{Int,Int}}
     path = Tuple{Int,Int}[]
 
-    for y in 1:planner.environment.height
+    for y = 1:planner.environment.height
         if y % 2 == 1
             # Left to right
-            for x in 1:planner.environment.width
+            for x = 1:planner.environment.width
                 if is_valid_position(planner.environment, x, y)
                     push!(path, (x, y))
                 end
             end
         else
             # Right to left
-            for x in planner.environment.width:-1:1
+            for x = planner.environment.width:-1:1
                 if is_valid_position(planner.environment, x, y)
                     push!(path, (x, y))
                 end

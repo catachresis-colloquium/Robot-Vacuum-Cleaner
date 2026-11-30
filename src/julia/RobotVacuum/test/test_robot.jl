@@ -9,7 +9,7 @@ Tests for Robot module.
 
         @test robot.position.x == 10.0
         @test robot.position.y == 10.0
-        @test robot.battery_level == 1.0
+        @test robot.battery_level == 100.0
         @test robot.state == Idle
         @test robot.mode == Auto
         @test robot.stats.total_distance == 0.0
@@ -31,47 +31,43 @@ Tests for Robot module.
 
     @testset "Battery Management" begin
         robot = Robot(Position(0.0, 0.0))
-        robot.battery_level = 0.05
+        robot.battery_level = 5.0
 
         @test should_return_to_dock(robot) == true
 
-        robot.battery_level = 0.5
+        robot.battery_level = 50.0
         @test should_return_to_dock(robot) == false
     end
 
     @testset "Charging" begin
         robot = Robot(Position(0.0, 0.0))
-        robot.battery_level = 0.5
+        robot.battery_level = 50.0
         robot.state = Charging
 
         # Charge should increase battery
         initial_battery = robot.battery_level
-        is_full = charge!(robot)
+        @test !charge!(robot)
 
         @test robot.battery_level > initial_battery
-        @test robot.battery_level <= 1.0
+        @test robot.battery_level <= 100.0
 
         # Charge to full
-        robot.battery_level = 0.99
+        robot.battery_level = 99.0
         is_full = charge!(robot)
         @test is_full == true
-        @test robot.battery_level == 1.0
+        @test robot.battery_level == 100.0
     end
 
-    @testset "Sensor Update" begin
+    @testset "Sensor Data" begin
         robot = Robot(Position(5.0, 5.0))
-        sensors = SensorData(
-            [1.5, 2.0, 3.0],
-            [true, false, false],
-            false,
-            0.8
-        )
+        other = Robot(Position(5.0, 5.0))
 
-        update_sensors!(robot, sensors)
+        robot.sensor_data.distance_front = 1.5
+        robot.sensor_data.obstacle_front = true
 
-        @test robot.sensors.distances == [1.5, 2.0, 3.0]
-        @test robot.sensors.obstacles == [true, false, false]
-        @test robot.sensors.battery_level == 0.8
+        @test robot.sensor_data.distance_front == 1.5
+        @test robot.sensor_data.obstacle_front
+        @test !other.sensor_data.obstacle_front
     end
 
     @testset "Robot States" begin
@@ -107,7 +103,7 @@ Tests for Robot module.
         robot.mode = Edge
         @test robot.mode == Edge
 
-        robot.mode = Manual
-        @test robot.mode == Manual
+        robot.mode = Spiral
+        @test robot.mode == Spiral
     end
 end

@@ -130,9 +130,19 @@ end
 
 function SensorData()
     SensorData(
-        false, false, false, false,  # obstacles
-        false, false,                 # cliff, bumper
-        Inf, Inf, Inf, Inf          # distances
+        # Obstacles
+        false,
+        false,
+        false,
+        false,
+        # Cliff and bumper
+        false,
+        false,
+        # Distances
+        Inf,
+        Inf,
+        Inf,
+        Inf,
     )
 end
 

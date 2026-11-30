@@ -12,49 +12,38 @@ Tests for Environment module.
         @test size(env.dirt_map) == (30, 20)
     end
 
-    @testset "Cell Type Operations" begin
+    @testset "Cell Traversability" begin
         env = Environment(10, 10)
+        env.grid[5, 4] = UInt8(Obstacle)
+        env.grid[3, 2] = UInt8(Cliff)
+        env.grid[7, 6] = UInt8(Dock)
 
-        # Set and get cell types
-        set_cell!(env, 5, 5, Obstacle)
-        @test get_cell(env, 5, 5) == Obstacle
-
-        set_cell!(env, 3, 3, Cliff)
-        @test get_cell(env, 3, 3) == Cliff
-
-        set_cell!(env, 7, 7, Dock)
-        @test get_cell(env, 7, 7) == Dock
-
-        # Default should be Free
-        @test get_cell(env, 1, 1) == Free
+        @test !is_valid_position(env, 4, 5)
+        @test !is_valid_position(env, 2, 3)
+        @test is_valid_position(env, 6, 7)
+        @test is_valid_position(env, 1, 1)
     end
 
     @testset "Boundary Checking" begin
         env = Environment(10, 10)
 
-        @test is_valid_position(env, 0, 0) == true
+        @test is_valid_position(env, 1, 1) == true
         @test is_valid_position(env, 5, 5) == true
-        @test is_valid_position(env, 9, 9) == true
+        @test is_valid_position(env, 10, 10) == true
 
         @test is_valid_position(env, -1, 5) == false
         @test is_valid_position(env, 5, -1) == false
-        @test is_valid_position(env, 10, 5) == false
-        @test is_valid_position(env, 5, 10) == false
+        @test is_valid_position(env, 11, 5) == false
+        @test is_valid_position(env, 5, 11) == false
     end
 
     @testset "Dirt Management" begin
         env = Environment(10, 10)
+        @test is_dirty(env, 4, 5)
 
-        # Initially no dirt cleaned
-        @test env.cells_cleaned == 0
-
-        # Add and clean dirt
-        env.dirt_map[5, 5] = true
-        @test env.dirt_map[5, 5] == true
-
-        clean_cell!(env, 5, 5)
-        @test env.dirt_map[5, 5] == false
-        @test env.cells_cleaned == 1
+        clean_cell!(env, 4, 5)
+        @test !is_dirty(env, 4, 5)
+        @test is_dirty(env, 5, 4)
     end
 
     @testset "Cleaning Percentage" begin
@@ -65,11 +54,15 @@ Tests for Environment module.
         @test get_cleaning_percentage(env) == 0.0
 
         # Clean some cells
-        env.cells_cleaned = 25
+        for y in 1:5, x in 1:5
+            clean_cell!(env, x, y)
+        end
         @test get_cleaning_percentage(env) ≈ 25.0
 
         # Clean all cells
-        env.cells_cleaned = 100
+        for y in 1:10, x in 1:10
+            clean_cell!(env, x, y)
+        end
         @test get_cleaning_percentage(env) ≈ 100.0
     end
 
@@ -79,9 +72,9 @@ Tests for Environment module.
         @test env.width == 15
         @test env.height == 20
 
-        # Should have all Free cells (except maybe dock)
+        # Only the interior is free.
         free_count = sum(env.grid .== UInt8(Free))
-        @test free_count >= 290  # Most cells should be free
+        @test free_count == 13 * 18
 
         # Test furnished room
         env = create_room_with_furniture(20, 20, 5)
@@ -90,16 +83,16 @@ Tests for Environment module.
 
         # Should have some obstacles
         obstacle_count = sum(env.grid .== UInt8(Obstacle))
-        @test obstacle_count > 0
+        @test obstacle_count > 2 * 20 + 2 * 18
     end
 
     @testset "Environment Step" begin
         env = Environment(10, 10)
-        initial_steps = env.steps
+        initial_time = env.sim_time
 
         step!(env)
 
-        @test env.steps == initial_steps + 1
+        @test env.sim_time ≈ initial_time + 0.1
     end
 
     @testset "Multiple Environments" begin
@@ -110,8 +103,8 @@ Tests for Environment module.
         @test env1.height != env2.height
 
         # Modifications to one shouldn't affect the other
-        set_cell!(env1, 5, 5, Obstacle)
-        @test get_cell(env1, 5, 5) == Obstacle
-        @test get_cell(env2, 5, 5) == Free
+        env1.grid[5, 5] = UInt8(Obstacle)
+        @test !is_valid_position(env1, 5, 5)
+        @test is_valid_position(env2, 5, 5)
     end
 end

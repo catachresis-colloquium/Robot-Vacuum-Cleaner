@@ -40,9 +40,7 @@ mutable struct ParticleFilter
 end
 
 function ParticleFilter(num_particles::Int = 100)
-    particles = [
-        Particle(Pose(0.0, 0.0, 0.0), 1.0 / num_particles) for _ in 1:num_particles
-    ]
+    particles = [Particle(Pose(0.0, 0.0, 0.0), 1.0 / num_particles) for _ = 1:num_particles]
     ParticleFilter(particles, num_particles)
 end
 
@@ -70,10 +68,7 @@ mutable struct SLAM
 end
 
 function SLAM(width::Int, height::Int, resolution::Float64 = 0.05, num_particles::Int = 100)
-    SLAM(
-        OccupancyGrid(width, height, resolution),
-        ParticleFilter(num_particles)
-    )
+    SLAM(OccupancyGrid(width, height, resolution), ParticleFilter(num_particles))
 end
 
 """
