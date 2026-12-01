@@ -293,7 +293,7 @@ To achieve Silver level:
 . *Automate SBOM generation* in CI/CD
 . *Add container signing* with Cosign
 . *Complete SLAM implementation* (currently placeholder)
-. *Add more language bindings* (JavaScript, ReScript)
+. *Add more language bindings* (JavaScript, AffineScript)
 
 === Maintenance
 
