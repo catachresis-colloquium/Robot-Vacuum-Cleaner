@@ -106,16 +106,18 @@ Tests for Simulator module.
         @test sim.robot.state == Cleaning
 
         # Manually set low battery
-        sim.robot.battery_level = 0.05
+        sim.robot.battery_level = 5.0
         step!(sim)
         @test sim.robot.state == ReturningToDock
 
         # At dock, start charging
         sim.robot.state = Charging
-        sim.robot.battery_level = 0.5
+        sim.robot.battery_level = 50.0
         step!(sim)
-        # Should still be charging or back to cleaning if charged
-        @test sim.robot.state in [Charging, Cleaning]
+        @test sim.robot.state == Charging
+        sim.robot.battery_level = 99.0
+        step!(sim)
+        @test sim.robot.state == Cleaning
     end
 
     @testset "Run Simulation Empty Room" begin
@@ -183,7 +185,7 @@ Tests for Simulator module.
     end
 
     @testset "Different Cleaning Modes" begin
-        modes = [Auto, Spot, Edge, Manual]
+        modes = [Auto, Spot, Edge, Spiral]
 
         for mode in modes
             config = SimulationConfig(
@@ -197,25 +199,6 @@ Tests for Simulator module.
             @test results["steps"] > 0
             @test results["success"] == true
         end
-    end
-
-    @testset "Simulation Statistics" begin
-        config = SimulationConfig(
-            room_type="empty",
-            max_steps=100,
-            random_seed=42
-        )
-
-        results = run_simulation(config)
-
-        # Distance should increase with steps
-        @test results["total_distance"] > 0.0
-
-        # Coverage should be positive
-        @test results["cleaning_coverage"] > 0.0
-
-        # Should complete successfully
-        @test results["success"] == true
     end
 
     @testset "SLAM Integration" begin

@@ -12,9 +12,10 @@ Tests for Path Planning module.
         goal = (15, 15)
         path = find_path(planner, start, goal)
 
-        @test !isempty(path)
+        @test path isa Vector{Tuple{Int,Int}}
         @test first(path) == start
         @test last(path) == goal
+        @test length(path) - 1 == 20
 
         # Path should be continuous
         for i in 1:(length(path)-1)
@@ -31,7 +32,7 @@ Tests for Path Planning module.
 
         # Create a wall
         for i in 3:7
-            set_cell!(env, 5, i, Obstacle)
+            env.grid[i, 5] = UInt8(Obstacle)
         end
 
         planner = AStarPlanner(env)
@@ -40,13 +41,14 @@ Tests for Path Planning module.
         path = find_path(planner, start, goal)
 
         # Should find path around obstacle
-        @test !isempty(path)
+        @test path isa Vector{Tuple{Int,Int}}
         @test first(path) == start
         @test last(path) == goal
+        @test length(path) - 1 == 12
 
         # Path should not go through obstacles
         for pos in path
-            @test get_cell(env, pos[1], pos[2]) != Obstacle
+            @test is_valid_position(env, pos...)
         end
     end
 
@@ -55,10 +57,10 @@ Tests for Path Planning module.
 
         # Create walls enclosing goal
         for i in 4:6
-            set_cell!(env, 4, i, Obstacle)
-            set_cell!(env, 6, i, Obstacle)
-            set_cell!(env, i, 4, Obstacle)
-            set_cell!(env, i, 6, Obstacle)
+            env.grid[i, 4] = UInt8(Obstacle)
+            env.grid[i, 6] = UInt8(Obstacle)
+            env.grid[4, i] = UInt8(Obstacle)
+            env.grid[6, i] = UInt8(Obstacle)
         end
 
         planner = AStarPlanner(env)
@@ -66,8 +68,8 @@ Tests for Path Planning module.
         goal = (5, 5)  # Enclosed
         path = find_path(planner, start, goal)
 
-        # Should return empty path if no path exists
-        @test isempty(path)
+        # An enclosed goal has no path.
+        @test isnothing(path)
     end
 
     @testset "Spiral Planner" begin
@@ -75,7 +77,7 @@ Tests for Path Planning module.
         planner = SpiralPlanner(env)
 
         start = (5, 5)
-        waypoints = generate_waypoints(planner, start)
+        waypoints = generate_spiral(planner, start)
 
         @test !isempty(waypoints)
         @test first(waypoints) == start
@@ -88,10 +90,9 @@ Tests for Path Planning module.
 
     @testset "Zigzag Planner" begin
         env = create_empty_room(15, 15)
-        planner = ZigzagPlanner(env, 1.0)
+        planner = ZigzagPlanner(env)
 
-        start = (1, 1)
-        waypoints = generate_waypoints(planner, start)
+        waypoints = generate_zigzag(planner)
 
         @test !isempty(waypoints)
 
@@ -101,61 +102,7 @@ Tests for Path Planning module.
         end
 
         # Should cover the room systematically
-        @test length(waypoints) >= 10
+        @test length(waypoints) == length(Set(waypoints)) == 13^2
     end
-
-    @testset "Wall Follow Planner" begin
-        env = create_room_with_furniture(20, 20, 3)
-        planner = WallFollowPlanner(env)
-
-        start = (5, 5)
-        waypoints = generate_waypoints(planner, start)
-
-        @test !isempty(waypoints)
-
-        # All waypoints should be valid
-        for wp in waypoints
-            @test is_valid_position(env, wp[1], wp[2])
-        end
-    end
-
-    @testset "Random Planner" begin
-        env = create_empty_room(10, 10)
-        planner = RandomPlanner(env)
-
-        start = (5, 5)
-        waypoints = generate_waypoints(planner, start)
-
-        @test !isempty(waypoints)
-
-        # All waypoints should be valid
-        for wp in waypoints
-            @test is_valid_position(env, wp[1], wp[2])
-        end
-
-        # Random planner should generate multiple waypoints
-        @test length(waypoints) >= 5
-    end
-
-    @testset "Planner Comparison" begin
-        env = create_empty_room(10, 10)
-        start = (2, 2)
-
-        # Different planners should generate different strategies
-        spiral = SpiralPlanner(env)
-        zigzag = ZigzagPlanner(env, 1.0)
-        random = RandomPlanner(env)
-
-        spiral_wp = generate_waypoints(spiral, start)
-        zigzag_wp = generate_waypoints(zigzag, start)
-        random_wp = generate_waypoints(random, start)
-
-        # All should generate waypoints
-        @test !isempty(spiral_wp)
-        @test !isempty(zigzag_wp)
-        @test !isempty(random_wp)
-
-        # Patterns should differ
-        @test spiral_wp != zigzag_wp
-    end
+    # Wall following and random path generation are not implemented in Julia.
 end

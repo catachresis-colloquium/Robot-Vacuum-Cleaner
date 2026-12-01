@@ -29,7 +29,7 @@ module RobotVacuum
 using StaticArrays
 using LinearAlgebra
 using Statistics
-using Random
+using Random: seed!
 using Distributions
 using Logging
 

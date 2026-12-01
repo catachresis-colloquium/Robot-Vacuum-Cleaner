@@ -67,7 +67,9 @@ end
 Create room with random furniture obstacles.
 """
 function create_room_with_furniture(
-    width::Int, height::Int, num_obstacles::Int = 5
+    width::Int,
+    height::Int,
+    num_obstacles::Int = 5,
 )::Environment
     if width < 15 || height < 15
         throw(ArgumentError("Room must be at least 15x15."))
@@ -75,12 +77,12 @@ function create_room_with_furniture(
     env = create_empty_room(width, height)
 
     # Add random furniture
-    for _ in 1:num_obstacles
+    for _ = 1:num_obstacles
         furn_width = rand(2:5)
         furn_height = rand(2:5)
 
-        x = rand(5:(width - furn_width - 5))
-        y = rand(5:(height - furn_height - 5))
+        x = rand(5:(width-furn_width-5))
+        y = rand(5:(height-furn_height-5))
 
         env.grid[y:(y+furn_height-1), x:(x+furn_width-1)] .= UInt8(Obstacle)
     end
@@ -138,7 +140,7 @@ function get_cleaning_percentage(env::Environment)::Float64
     end
 
     cleaned = 0
-    for i in 1:env.height, j in 1:env.width
+    for i = 1:env.height, j = 1:env.width
         if env.grid[i, j] == UInt8(Free) && !env.dirt_map[i, j]
             cleaned += 1
         end
