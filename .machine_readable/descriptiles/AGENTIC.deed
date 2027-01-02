@@ -1,0 +1,19 @@
+;; SPDX-License-Identifier: MPL-2.0
+;; SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+;; AGENTIC.deed -- AI agent constraints and capabilities, descriptile form.
+;; Migrated from .machine_readable/6a2/AGENTIC.a2ml (SD007; A2ML retired).
+;; Identity, chora tie, phenotypic expression and practical operation are
+;; recorded in README.adoc beside this file. The comment-carried constraints
+;; of the source are not restated here: they are edicts, held in
+;; .machine_readable/MUST.contractile, and a descriptile describes what is.
+(descriptile-deed
+  :schema-version "1.0.0"
+  :canonical-name "robot-vacuum-cleaner"
+  :of-chora #u8"chora-registry:github.com/catachresis-colloquium/Robot-Vacuum-Cleaner"
+  :affirmed "2027-01-02" :affirmed-by agent
+  :version "0.1.0"
+  :last-updated "2026-03-16"
+  :project-specific "Simulator, not robot hardware or firmware: dual Julia and Rust simulation with particle-filter SLAM and path planning, and no hardware-in-the-loop validation path (EXPLAINME.adoc). The BoJ ssg-mcp cartridge named in .machine_readable/anchors/ANCHOR.a2ml and the NEUROSYM Hypatia scan config in .machine_readable/6a2/NEUROSYM.a2ml are distinct forms, not this AGENTIC descriptile."
+  :tools (julia rust just)
+  (permissions :source #t :tests #t :docs #t :config #t :create-files #t)
+  (methodology :instructions-dir ".machine_readable/agent_instructions/" :default-mode hybrid))

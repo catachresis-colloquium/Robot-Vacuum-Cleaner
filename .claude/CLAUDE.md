@@ -5,7 +5,7 @@ The following files in `.machine_readable/` contain structured project metadata:
 - `.machine_readable/6a2/STATE.a2ml` - Current project state and progress
 - `.machine_readable/6a2/META.a2ml` - Architecture decisions and development practices
 - `.machine_readable/6a2/ECOSYSTEM.a2ml` - Position in the ecosystem and related projects
-- `.machine_readable/6a2/AGENTIC.a2ml` - AI agent interaction patterns
+- `.machine_readable/descriptiles/AGENTIC.deed` - AI agent interaction patterns (see `.machine_readable/descriptiles/README.adoc`)
 - `.machine_readable/6a2/NEUROSYM.a2ml` - Neurosymbolic integration config
 - `.machine_readable/6a2/PLAYBOOK.a2ml` - Operational runbook
 

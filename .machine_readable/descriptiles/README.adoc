@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: CC-BY-SA-4.0
+// SPDX-FileCopyrightText: 2026 Jonathan D.A. Jewell <j.d.a.jewell@open.ac.uk>
+= robot-vacuum-cleaner descriptiles
+
+These descriptive deeds record what is, not normative contractile
+set-points. This directory currently holds `AGENTIC.deed` only, migrated
+from `.machine_readable/6a2/AGENTIC.a2ml` under SD007 (A2ML retired).
+The remaining 6a2 descriptiles (STATE, META, ECOSYSTEM, NEUROSYM,
+PLAYBOOK) are not migrated by this change and stay where they are.
+
+== Identity: what this repository really is
+
+A robot vacuum cleaner *simulator*: dual Julia (`src/julia/`) and Rust
+(`src/rust/`) implementations of autonomous navigation, particle-filter
+SLAM, sensor and battery simulation, and cleaning-mode path planning
+(A*, spiral, zigzag, wall-follow, random), with a GraphQL API surface
+(`src/graphql/`). It is not robot hardware, firmware, or a
+hardware-in-the-loop validated system; `EXPLAINME.adoc` states that
+caveat plainly, and that the GraphQL and Prometheus/Grafana surfaces are
+structurally present with thin runtime integration tests. Agents must
+not upgrade those claims.
+
+Canonical name: `robot-vacuum-cleaner`. Actual forge path:
+`catachresis-colloquium/Robot-Vacuum-Cleaner`. Two legacy identity
+records disagree with that and with each other, and neither is carried
+into the deed as fact: `.machine_readable/CLADE.a2ml` claims owner
+`hyperpolymath`, forge paths under `hyperpolymath/robot-vacuum-cleaner`,
+clade `rm` and a legacy UUID; `.machine_readable/anchors/ANCHOR.a2ml`
+claims id `org.hyperpolymath.robot-vacuum-cleaner` and clade `unknown`.
+Reconciling them is registry work, not something this migration invents
+an answer to.
+
+== Chora tie
+
+`AGENTIC.deed` carries
+`:of-chora #u8"chora-registry:github.com/catachresis-colloquium/Robot-Vacuum-Cleaner"`,
+the vocarium form, naming the actual forge path. There is no
+`robot-vacuum-cleaner_chora.deed` in this repository yet, and no
+registry-confirmed repo UUID or beholding-chora id is recorded here:
+those are minted by chora-registry and must not be invented. Until the
+chora deed lands, this descriptile's chora tie is that registry name,
+and the identity conflict above is the open item it exposes.
+
+== Phenotypic expression
+
+What an agent will actually meet in the tree: Julia as the primary
+simulation and API implementation, Rust as the systems variant, a
+`Justfile` as the operational surface (`just validate`, `just quality`,
+`just test-julia`, `just test-rust`), GitHub Actions and GitLab CI, and
+the `.machine_readable/` tree for structured metadata. STATE.a2ml
+records CRG grade C and 88 tests at 2026-04-04; that is a dated claim in
+STATE, not re-affirmed here.
+
+== Practical operation for agents
+
+Permissions are exactly those of the source AGENTIC.a2ml: source, tests,
+docs, config and file creation, all `#t`; nothing was added. How agents
+work is in `.machine_readable/agent_instructions/` (methodology,
+coverage, debt; default mode `hybrid`), pointed to by the deed's
+`(methodology ...)` clause. Repository instructions live in
+`CLAUDE.md`, with `GEMINI.md` as a pointer to it. The source file's
+comment-carried constraints (no banned language patterns such as
+`believe_me`/`unsafeCoerce`, no secrets, no banned languages, no state
+files in the root, no AGPL) are edicts, not description: they are held
+in `.machine_readable/MUST.contractile` and are not restated in the
+deed, where nothing would enforce them.
+
+== Distinct forms, not this descriptile
+
+The BoJ form here is the `ssg-mcp` cartridge named in
+`.machine_readable/anchors/ANCHOR.a2ml` (parent
+`org.hyperpolymath.boj-server`): a BoJ server cartridge, not the generic
+AGENTIC descriptile. The NEUROSYM form is the Hypatia scan config in
+`.machine_readable/6a2/NEUROSYM.a2ml` (scan enabled, standard depth,
+logtalk report): a neurosymbolic descriptile awaiting its own
+migration, not this file and not a nesy-mcp cartridge. Neither is
+merged into, renamed by, or claimed by `AGENTIC.deed`.
